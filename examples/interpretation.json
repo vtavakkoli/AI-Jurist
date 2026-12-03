@@ -1,0 +1,164 @@
+{
+  "schema": "ai-jurist/v1",
+  "id": "jurist-lab",
+  "version": "0.1.0",
+  "effective_from": "2026-01-01",
+  "scope": "Hypothetical organizational policy for an already classified high-risk AI deployment; date is a laboratory parameter, not a statutory applicability date.",
+  "domains": {
+    "action": [
+      "read",
+      "send_external",
+      "execute"
+    ],
+    "context.impact": [
+      "low",
+      "high"
+    ],
+    "context.classification": [
+      "public",
+      "protected"
+    ],
+    "context.stop": [
+      "clear",
+      "requested"
+    ],
+    "context.emergency": [
+      "no",
+      "yes"
+    ]
+  },
+  "evidence_types": [
+    "policy_reference",
+    "emergency_authorization"
+  ],
+  "sources": {
+    "oversight": {
+      "url": "https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27",
+      "provision": "Article 14(3)-(4)",
+      "snapshot": "2026-07-27",
+      "interpretation": "Illustrative local control: route high-impact actions to review and block protected actions during stop request. Not a complete implementation of Article 14."
+    },
+    "logging": {
+      "url": "https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27",
+      "provision": "Article 12",
+      "snapshot": "2026-07-27",
+      "interpretation": "Logging is a system obligation; tracked as non-executable in this prototype."
+    },
+    "local": {
+      "url": "urn:ai-jurist:example:local-policy",
+      "provision": "Synthetic organization policy v1",
+      "snapshot": "2026-12-03",
+      "interpretation": "Protected external transfers prohibited except an illustrative emergency exception; permission still requires evidence and human review takes precedence."
+    }
+  },
+  "non_executable": [
+    {
+      "source": "logging",
+      "reason": "Lifetime automatic logging and retention cannot be established by a single authorization decision."
+    }
+  ],
+  "rules": [
+    {
+      "id": "stop",
+      "source": "oversight",
+      "when": {
+        "context.stop": [
+          "requested"
+        ]
+      },
+      "exceptions": [],
+      "decision": "deny",
+      "evidence": []
+    },
+    {
+      "id": "oversight",
+      "source": "oversight",
+      "when": {
+        "context.impact": [
+          "high"
+        ]
+      },
+      "exceptions": [],
+      "decision": "review",
+      "evidence": []
+    },
+    {
+      "id": "protect",
+      "source": "local",
+      "when": {
+        "action": [
+          "send_external"
+        ],
+        "context.classification": [
+          "protected"
+        ]
+      },
+      "exceptions": [
+        {
+          "context.emergency": [
+            "yes"
+          ]
+        }
+      ],
+      "decision": "deny",
+      "evidence": []
+    },
+    {
+      "id": "emergency",
+      "source": "local",
+      "when": {
+        "action": [
+          "send_external"
+        ],
+        "context.classification": [
+          "protected"
+        ],
+        "context.emergency": [
+          "yes"
+        ]
+      },
+      "exceptions": [],
+      "decision": "allow",
+      "evidence": [
+        "emergency_authorization"
+      ]
+    },
+    {
+      "id": "read",
+      "source": "local",
+      "when": {
+        "action": [
+          "read"
+        ],
+        "context.impact": [
+          "low"
+        ]
+      },
+      "exceptions": [],
+      "decision": "allow",
+      "evidence": [
+        "policy_reference"
+      ]
+    },
+    {
+      "id": "public_send",
+      "source": "local",
+      "when": {
+        "action": [
+          "send_external"
+        ],
+        "context.classification": [
+          "public"
+        ],
+        "context.impact": [
+          "low"
+        ]
+      },
+      "exceptions": [],
+      "decision": "allow",
+      "evidence": [
+        "policy_reference"
+      ]
+    }
+  ]
+}
